@@ -95,7 +95,7 @@
       .catch(function () { alert('양식을 받지 못했습니다. 다시 로그인한 뒤 눌러 주세요.'); });
   }
   function footer() {
-    if (/\/(enter|logout|kakao|privacy)\.html$/.test(location.pathname) || document.getElementById('ppm-foot')) return;
+    if (/\/(enter|logout|kakao|privacy|pending)\.html$/.test(location.pathname) || document.getElementById('ppm-foot')) return;
     var f = document.createElement('div');
     f.id = 'ppm-foot';
     f.style.cssText = 'padding:18px 14px 26px;text-align:center;font:500 12px/1.5 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;visibility:visible';
@@ -121,6 +121,7 @@
           if (r.status === 401) { setToken(''); return toLogin(); }
           if (r.status === 403) {
             return r.json().then(function (j) {
+              if (j.error === 'pending') return location.replace(BASE + '/pending.html');
               if (j.error !== 'banned') return location.replace(BASE + '/');
               return realFetch(API + '/api/me', { headers: auth(), cache: 'no-store' }).then(function (m) { return m.json(); })
                 .then(function (me) { location.replace(BASE + '/banned.html' + (me && me.reason ? '?reason=' + encodeURIComponent(me.reason) : '')); });
